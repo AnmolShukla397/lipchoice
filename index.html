@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LipChoice | Packaged drinking water by Ok Beverages Pvt Ltd</title>
+  <meta name="description" content="LipChoice is clean, mineral-balanced drinking water from Ok Beverages Pvt Ltd. Order bottles and cases online.">
+  <meta name="theme-color" content="#ffffff">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2C16 2 6 14 6 20a10 10 0 0 0 20 0C26 14 16 2 16 2Z' fill='%230a7ea4'/%3E%3C/svg%3E">
+  <!-- Optional web fonts. Offline, the system fallbacks in styles.css are used. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700&family=Marcellus&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Shared SVG artwork. Kept at zero size (not display:none) so gradients and filters keep working. -->
+  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="pet" x1="0" x2="1" y1="0" y2="0">
+        <stop offset="0" stop-color="#8fd6e4" stop-opacity=".85"/>
+        <stop offset=".22" stop-color="#eefbfd" stop-opacity=".9"/>
+        <stop offset=".55" stop-color="#bfeaf2" stop-opacity=".6"/>
+        <stop offset=".85" stop-color="#e8f9fc" stop-opacity=".9"/>
+        <stop offset="1" stop-color="#6cc3d6" stop-opacity=".9"/>
+      </linearGradient>
+      <linearGradient id="cap" x1="0" x2="1">
+        <stop offset="0" stop-color="#063f5c"/><stop offset=".35" stop-color="#1583ab"/><stop offset="1" stop-color="#052f46"/>
+      </linearGradient>
+      <linearGradient id="water-fill" x1="0" x2="0" y1="0" y2="1">
+        <stop offset="0" stop-color="#7fdbe6"/><stop offset="1" stop-color="#0a7ea4"/>
+      </linearGradient>
+      <!-- Liquid distortion, animated from script.js when the hero bottle is hovered or tapped -->
+      <filter id="liquid" x="-15%" y="-5%" width="130%" height="110%">
+        <feTurbulence id="liquid-noise" type="fractalNoise" baseFrequency="0.01 0.06" numOctaves="1" seed="4" result="noise"/>
+        <feDisplacementMap id="liquid-map" in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+
+    <symbol id="bottle" viewBox="0 0 100 300">
+      <rect x="34" y="2" width="32" height="22" rx="4" fill="url(#cap)"/>
+      <path d="M40 4v18M48 4v18M56 4v18" stroke="#fff" stroke-opacity=".25" stroke-width="1.5"/>
+      <rect x="32" y="26" width="36" height="6" rx="2" fill="#a9dfe9"/>
+      <path d="M37 32h26v16c0 17 29 20 29 50v178c0 12-7 20-17 18-8-2-13-2-25 0-12-2-17-2-25 0-10 2-17-6-17-18V98c0-30 29-33 29-50z" fill="url(#pet)" stroke="#4fb1c8" stroke-width="1.2"/>
+      <path d="M10 114q40 9 80 0M10 236q40 9 80 0M10 250q40 9 80 0M10 264q40 9 80 0" fill="none" stroke="#4fb1c8" stroke-opacity=".55"/>
+      <path d="M20 104v160" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-opacity=".75"/>
+      <rect x="8" y="134" width="84" height="84" fill="#fff"/>
+      <path d="M8 196q21-12 42 0t42 0v22H8z" fill="#0a7ea4"/>
+      <path d="M50 144s-7 9-7 13a7 7 0 0 0 14 0c0-4-7-13-7-13z" fill="#3fc8d9"/>
+      <text x="50" y="182" text-anchor="middle" class="bottle-brand">LipChoice</text>
+    </symbol>
+  </svg>
+
+  <!-- ============ Header ============ -->
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="logo" href="#top" aria-label="LipChoice by Ok Beverages Pvt Ltd, home">
+        <span class="logo-name">LipChoice</span>
+        <span class="logo-owner">Ok Beverages Pvt Ltd</span>
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <a href="#shop">Shop</a>
+        <a href="#journey">How it's filled</a>
+        <a href="#story">Our story</a>
+        <a href="#sustainability">Sustainability</a>
+        <a href="#contact">Contact</a>
+      </nav>
+
+      <div class="header-actions">
+        <button class="cart-button" type="button" data-open-cart aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2zM8.5 8a3.5 3.5 0 0 1 7 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          <span class="visually-hidden">Open cart, </span>
+          <span class="cart-badge" data-cart-count>0</span>
+          <span class="visually-hidden"> items</span>
+        </button>
+        <button class="btn btn-small" type="button" data-order-now>Order now</button>
+        <button class="menu-button" type="button" aria-expanded="false" aria-controls="site-nav">
+          <span class="visually-hidden">Menu</span><span class="menu-lines" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+    <div class="scroll-level" aria-hidden="true"></div>
+  </header>
+
+  <main id="main">
+    <!-- ============ Hero ============ -->
+    <section class="hero" id="top" aria-labelledby="hero-title">
+      <!-- WebGL water surface: caustics, distortion and pond ripples -->
+      <canvas class="hero-water" aria-hidden="true"></canvas>
+
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <h1 id="hero-title">Clear from the first drop.</h1>
+          <p>LipChoice is drinking water from a protected source, filtered in stages and balanced with minerals for a soft, clean taste.</p>
+          <div class="hero-actions">
+            <a class="btn" href="#shop">Shop water</a>
+            <a class="btn btn-ghost" href="#journey">See how it's filled</a>
+          </div>
+        </div>
+
+        <!-- IMAGE SLOT: hero product shot. Swap the <svg> for <img src="..." alt="...">. -->
+        <div class="hero-product" data-image-slot="hero">
+          <svg class="hero-bottle" viewBox="0 0 100 300" role="img" aria-label="A 1 litre bottle of LipChoice water">
+            <use href="#bottle"/>
+          </svg>
+          <div class="hero-rings" aria-hidden="true"><i></i><i></i><i></i></div>
+        </div>
+      </div>
+
+      <!-- Follow text: trails the cursor on desktop -->
+      <svg class="cursor-orbit" viewBox="0 0 120 120" aria-hidden="true">
+        <path id="orbit-path" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1 -88 0" fill="none"/>
+        <text><textPath href="#orbit-path" textLength="272">touch the water, make a ripple,</textPath></text>
+      </svg>
+
+      <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false">Pause animations</button>
+    </section>
+
+    <!-- ============ Letter portal ============ -->
+    <section class="portal" aria-labelledby="portal-title">
+      <h2 id="portal-title" class="visually-hidden">What LipChoice stands for: purity, balance and source</h2>
+      <div class="portal-stage" aria-hidden="true">
+        <div class="portal-ring"><i></i><i></i><i></i></div>
+        <p class="portal-word">LipChoice</p>
+      </div>
+      <p class="portal-caption" aria-hidden="true">Bottled by Ok Beverages Pvt Ltd.</p>
+      <ul class="portal-list visually-hidden">
+        <li>Purity: filtered in stages and checked batch by batch.</li>
+        <li>Balance: calcium and magnesium for a soft, rounded taste.</li>
+        <li>Source: drawn from protected groundwater.</li>
+      </ul>
+    </section>
+
+    <!-- ============ Products ============ -->
+    <section class="shop section" id="shop" aria-labelledby="shop-title">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <h2 id="shop-title">Choose your size</h2>
+          <p>Delivery is ₹40, and free on orders of ₹300 or more. Prices include taxes.</p>
+        </div>
+
+        <!-- To change a product, edit its data-* attributes and visible price. script.js reads them. -->
+        <ul class="product-grid">
+          <li class="product reveal" data-sku="LC-500" data-name="LipChoice Pocket" data-size="500 ml bottle" data-price="15">
+            <div class="media product-media" data-image-slot="500ml">
+              <svg viewBox="0 0 200 320" role="img" aria-label="500 ml LipChoice bottle">
+                <use href="#bottle" x="62" y="72" width="76" height="228"/>
+              </svg>
+            </div>
+            <h3>Pocket</h3>
+            <p>For the commute, the gym bag and the glovebox.</p>
+            <div class="product-meta"><span>500 ml</span><strong>₹15</strong></div>
+            <button class="btn btn-block" type="button" data-add>Add to cart <span class="visually-hidden">500 ml bottle</span></button>
+          </li>
+
+          <li class="product reveal" data-sku="LC-1000" data-name="LipChoice Classic" data-size="1 L bottle" data-price="25">
+            <div class="media product-media" data-image-slot="1l">
+              <svg viewBox="0 0 200 320" role="img" aria-label="1 litre LipChoice bottle">
+                <use href="#bottle" x="50" y="20" width="100" height="280"/>
+              </svg>
+            </div>
+            <h3>Classic</h3>
+            <p>The table bottle, for meals and long afternoons.</p>
+            <div class="product-meta"><span>1 L</span><strong>₹25</strong></div>
+            <button class="btn btn-block" type="button" data-add>Add to cart <span class="visually-hidden">1 litre bottle</span></button>
+          </li>
+
+          <li class="product reveal" data-sku="LC-500x24" data-name="LipChoice Pocket case" data-size="24 × 500 ml" data-price="320">
+            <div class="media product-media" data-image-slot="case-500ml">
+              <svg viewBox="0 0 200 320" role="img" aria-label="Case of 24 LipChoice 500 ml bottles">
+                <use href="#bottle" x="24" y="96" width="60" height="180"/>
+                <use href="#bottle" x="116" y="96" width="60" height="180"/>
+                <use href="#bottle" x="70" y="112" width="60" height="180"/>
+                <rect x="14" y="238" width="172" height="66" rx="6" fill="#0b4f6c"/>
+                <text x="100" y="278" text-anchor="middle" class="pack-text">24 bottles</text>
+              </svg>
+            </div>
+            <h3>Pocket case</h3>
+            <p>Stock the office, the match or the wedding lunch.</p>
+            <div class="product-meta"><span>24 × 500 ml</span><strong>₹320</strong></div>
+            <button class="btn btn-block" type="button" data-add>Add to cart <span class="visually-hidden">case of 24</span></button>
+          </li>
+
+          <li class="product reveal" data-sku="LC-1000x12" data-name="LipChoice Classic case" data-size="12 × 1 L" data-price="270">
+            <div class="media product-media" data-image-slot="case-1l">
+              <svg viewBox="0 0 200 320" role="img" aria-label="Case of 12 LipChoice 1 litre bottles">
+                <use href="#bottle" x="14" y="56" width="76" height="228"/>
+                <use href="#bottle" x="110" y="56" width="76" height="228"/>
+                <use href="#bottle" x="62" y="72" width="76" height="228"/>
+                <rect x="14" y="238" width="172" height="66" rx="6" fill="#0a7ea4"/>
+                <text x="100" y="278" text-anchor="middle" class="pack-text">12 bottles</text>
+              </svg>
+            </div>
+            <h3>Classic case</h3>
+            <p>A fortnight of table water for a small family.</p>
+            <div class="product-meta"><span>12 × 1 L</span><strong>₹270</strong></div>
+            <button class="btn btn-block" type="button" data-add>Add to cart <span class="visually-hidden">case of 12</span></button>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ Pour scroll ============ -->
+    <section class="journey" id="journey" aria-labelledby="journey-title">
+      <div class="journey-stage">
+        <div class="wrap journey-grid">
+          <div class="journey-copy">
+            <h2 id="journey-title">Watch a bottle fill</h2>
+            <ol class="journey-steps">
+              <li class="is-active">
+                <h3>Drawn at the source</h3>
+                <p>Water starts underground, in a protected source kept well away from surface run-off.</p>
+              </li>
+              <li>
+                <h3>Filtered in stages</h3>
+                <p>Sand, carbon and fine membranes each take out what the one before left behind, followed by UV and ozone treatment.</p>
+              </li>
+              <li>
+                <h3>Balanced with minerals</h3>
+                <p>A measured blend goes back in for a soft, rounded taste.</p>
+                <dl class="minerals">
+                  <div><dt>Calcium</dt><dd>20 mg/L</dd></div>
+                  <div><dt>Magnesium</dt><dd>10 mg/L</dd></div>
+                  <div><dt>TDS</dt><dd>90 mg/L</dd></div>
+                  <div><dt>pH</dt><dd>7.4</dd></div>
+                </dl>
+                <small>Illustrative values. Replace with your lab report.</small>
+              </li>
+              <li>
+                <h3>Sealed and checked</h3>
+                <p>Bottles are filled, capped and batch-coded in one enclosed line.</p>
+              </li>
+            </ol>
+          </div>
+
+          <svg class="pour" viewBox="0 0 320 640" role="img" aria-label="Water pouring into a LipChoice bottle as you scroll">
+            <defs>
+              <clipPath id="pour-clip">
+                <path d="M138 150H182V185C182 205 230 215 230 255V575Q230 600 205 600H115Q90 600 90 575V255C90 215 138 205 138 185Z"/>
+              </clipPath>
+            </defs>
+            <path d="M138 150H182V185C182 205 230 215 230 255V575Q230 600 205 600H115Q90 600 90 575V255C90 215 138 205 138 185Z" fill="#f2fbfd"/>
+            <g clip-path="url(#pour-clip)">
+              <g class="pour-water" transform="translate(0 610)">
+                <path class="wave" d="M-160 0q40-14 80 0t80 0t80 0t80 0t80 0t80 0t80 0V460H-160Z" fill="url(#water-fill)"/>
+              </g>
+            </g>
+            <rect class="pour-stream" x="154" y="62" width="12" height="0" rx="6" fill="#4cc3d9"/>
+            <path d="M138 150H182V185C182 205 230 215 230 255V575Q230 600 205 600H115Q90 600 90 575V255C90 215 138 205 138 185Z" fill="none" stroke="#2f9db9" stroke-width="3"/>
+            <path d="M108 265V560" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".7"/>
+            <g class="pour-label" opacity="0">
+              <rect x="90" y="340" width="140" height="110" fill="#fff" stroke="#bfe6ee"/>
+              <text x="160" y="405" text-anchor="middle" class="pour-brand">LipChoice</text>
+            </g>
+            <g class="pour-cap" opacity="0">
+              <rect x="132" y="120" width="56" height="30" rx="5" fill="url(#cap)"/>
+            </g>
+            <path d="M124 0h72v38l-20 24h-32l-20-24z" fill="#0b4f6c"/>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Brand story ============ -->
+    <section class="story section" id="story" aria-labelledby="story-title">
+      <div class="wrap split">
+        <!-- IMAGE SLOT: landscape or bottling-plant photograph -->
+        <figure class="media story-media reveal" data-image-slot="story">
+          <svg viewBox="0 0 600 700" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration of hills reflected in still water">
+            <rect width="600" height="700" fill="#e6f6f8"/>
+            <circle cx="420" cy="170" r="62" fill="#fff"/>
+            <path d="M0 420L150 220l110 140 90-100 250 210v30H0z" fill="#9fd8e3"/>
+            <path d="M0 440l110-110 130 120 130-80 230 80v40H0z" fill="#3f9fb8"/>
+            <rect y="455" width="600" height="245" fill="#0a6e90"/>
+            <path d="M40 500h200M330 530h220M100 575h300M60 640h140M320 620h200" stroke="#bdeaf2" stroke-width="3" stroke-linecap="round" opacity=".6"/>
+          </svg>
+        </figure>
+        <div class="reveal">
+          <h2 id="story-title">A simple thing, done carefully</h2>
+          <p class="lead">Ok Beverages Pvt Ltd started LipChoice with one question: why should everyday water be an afterthought?</p>
+          <p>We care about the parts nobody sees, from the pipes that carry the water to the seal under the cap. When those are right, what reaches you is clean, consistent and easy to drink.</p>
+          <p>That is the whole idea behind the name. When you are thirsty, this should be the choice that reaches your lips without a second thought.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Sustainability ============ -->
+    <section class="eco" id="sustainability" aria-labelledby="eco-title">
+      <!-- Pond ripple canvas: move or tap across the water -->
+      <canvas class="pond" aria-hidden="true"></canvas>
+      <div class="wrap eco-inner">
+        <div class="section-head reveal">
+          <h2 id="eco-title">What we take, we look after</h2>
+          <p>A bottled water company depends on healthy water. These are the commitments we are working towards.</p>
+          <button class="btn btn-light" type="button" data-drop>Drop a ripple</button>
+        </div>
+        <ul class="pledges">
+          <li class="reveal"><h3>Guarding the source</h3><p>Monitoring groundwater levels and drawing no more than the source can recover.</p></li>
+          <li class="reveal"><h3>Lighter packaging</h3><p>Trimming plastic from every bottle and cap, and using recyclable PET.</p></li>
+          <li class="reveal"><h3>Bringing bottles back</h3><p>Partnering with local collectors so empties become material again.</p></li>
+          <li class="reveal"><h3>Returning water</h3><p>Supporting rainwater harvesting in the communities around our plant.</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ Testimonials ============ -->
+    <section class="voices section" aria-labelledby="voices-title">
+      <div class="wrap">
+        <div class="section-head reveal">
+          <h2 id="voices-title">From our customers</h2>
+          <p class="sample-note">Sample quotes for layout only. Replace with real, permitted customer feedback before launch.</p>
+        </div>
+        <ul class="quote-grid">
+          <li class="reveal"><blockquote><p>It tastes clean and light. We keep a case in the pantry now.</p></blockquote><p class="who">Sample quote, home customer</p></li>
+          <li class="reveal"><blockquote><p>Ordering for the office takes a minute, and the bottles arrive sealed and neat.</p></blockquote><p class="who">Sample quote, office manager</p></li>
+          <li class="reveal"><blockquote><p>Our guests notice the bottle on the table. It looks as good as it drinks.</p></blockquote><p class="who">Sample quote, café owner</p></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ Closing call to action (follow text) ============ -->
+    <section class="closing" aria-labelledby="closing-title">
+      <h2 id="closing-title" class="follow-line" data-follow>Choose clear.</h2>
+      <a class="btn" href="#shop">Order LipChoice</a>
+    </section>
+  </main>
+
+  <!-- ============ Footer ============ -->
+  <footer class="site-footer" id="contact">
+    <div class="wrap footer-grid">
+      <div>
+        <p class="footer-brand">LipChoice</p>
+        <p>A brand of Ok Beverages Pvt Ltd.</p>
+      </div>
+      <address>
+        <h2>Contact</h2>
+        <!-- Replace these placeholders with real details -->
+        <p>Ok Beverages Pvt Ltd<br>[Registered office address]<br>[City, State, PIN]</p>
+        <p>Phone: [customer care number]<br>Email: <a href="mailto:hello@example.com">hello@example.com</a></p>
+      </address>
+      <nav aria-label="Legal">
+        <h2>Legal</h2>
+        <ul>
+          <li><a href="#privacy" data-legal="privacy">Privacy policy</a></li>
+          <li><a href="#terms" data-legal="terms">Terms of sale</a></li>
+          <li><a href="#refunds" data-legal="refunds">Refunds and returns</a></li>
+          <li><a href="#shipping" data-legal="shipping">Delivery policy</a></li>
+        </ul>
+      </nav>
+    </div>
+    <div class="wrap footer-base">
+      <p>© <span data-year>2026</span> Ok Beverages Pvt Ltd. All rights reserved. LipChoice is a brand of Ok Beverages Pvt Ltd.</p>
+      <p>FSSAI licence no. [add] | CIN [add]</p>
+    </div>
+  </footer>
+
+  <!-- ============ Cart drawer ============ -->
+  <dialog class="drawer" id="cart" aria-labelledby="cart-title">
+    <div class="drawer-head">
+      <h2 id="cart-title">Your cart</h2>
+      <button class="close" type="button" data-close aria-label="Close cart">×</button>
+    </div>
+    <div class="drawer-body">
+      <div class="cart-empty">
+        <p>Your cart is empty.</p>
+        <button class="btn" type="button" data-browse>Browse sizes</button>
+      </div>
+      <ul class="cart-lines"></ul>
+    </div>
+    <div class="drawer-foot">
+      <p class="delivery-note"></p>
+      <div class="delivery-bar" aria-hidden="true"><i></i></div>
+      <dl class="totals" data-totals></dl>
+      <button class="btn btn-block" type="button" data-checkout>Order now</button>
+    </div>
+    <p class="visually-hidden" role="status" data-cart-status></p>
+  </dialog>
+
+  <!-- ============ Checkout and confirmation ============ -->
+  <dialog class="modal checkout" id="checkout" aria-labelledby="checkout-title">
+    <div class="drawer-head">
+      <h2 id="checkout-title">Checkout</h2>
+      <button class="close" type="button" data-close aria-label="Close checkout">×</button>
+    </div>
+
+    <div class="checkout-grid" data-checkout-form>
+      <form id="order-form" novalidate>
+        <div class="field">
+          <label for="f-name">Full name</label>
+          <input id="f-name" name="name" autocomplete="name" required aria-describedby="e-name">
+          <p class="error" id="e-name"></p>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="f-phone">Mobile number</label>
+            <input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required aria-describedby="e-phone">
+            <p class="error" id="e-phone"></p>
+          </div>
+          <div class="field">
+            <label for="f-email">Email</label>
+            <input id="f-email" name="email" type="email" autocomplete="email" required aria-describedby="e-email">
+            <p class="error" id="e-email"></p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-address">Delivery address</label>
+          <textarea id="f-address" name="address" rows="3" autocomplete="street-address" required aria-describedby="e-address"></textarea>
+          <p class="error" id="e-address"></p>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="f-city">City</label>
+            <input id="f-city" name="city" autocomplete="address-level2" required aria-describedby="e-city">
+            <p class="error" id="e-city"></p>
+          </div>
+          <div class="field">
+            <label for="f-pin">PIN code</label>
+            <input id="f-pin" name="pin" inputmode="numeric" autocomplete="postal-code" maxlength="6" required aria-describedby="e-pin">
+            <p class="error" id="e-pin"></p>
+          </div>
+        </div>
+        <p class="demo-note">Demo checkout: payment is not collected and no order is sent.</p>
+        <button class="btn btn-block" type="submit">Place order</button>
+      </form>
+
+      <aside class="summary" aria-label="Order summary">
+        <h3>Order summary</h3>
+        <ul data-summary></ul>
+        <dl class="totals" data-totals></dl>
+        <p>Payment method: cash on delivery</p>
+      </aside>
+    </div>
+
+    <div class="confirmation" data-confirmation hidden>
+      <svg class="tick" viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="36"/><path d="M24 41l11 11 22-24"/></svg>
+      <h3 tabindex="-1">Order confirmed</h3>
+      <p class="order-id">Order ID: <strong data-order-id></strong></p>
+      <p data-order-to></p>
+      <ul data-order-lines></ul>
+      <p class="order-total" data-order-total></p>
+      <p class="demo-note">This is a demonstration. Nothing has been charged and nothing will be delivered.</p>
+      <button class="btn" type="button" data-close>Continue browsing</button>
+    </div>
+  </dialog>
+
+  <!-- ============ Legal popup ============ -->
+  <dialog class="modal legal" id="legal" aria-labelledby="legal-title">
+    <div class="drawer-head">
+      <h2 id="legal-title">Legal</h2>
+      <button class="close" type="button" data-close aria-label="Close">×</button>
+    </div>
+    <div class="legal-body"></div>
+  </dialog>
+
+  <!-- Placeholder legal copy. Have it reviewed by a lawyer before launch. -->
+  <template id="legal-privacy" data-title="Privacy policy">
+    <p>Ok Beverages Pvt Ltd ("we") runs LipChoice. This demo site sends no personal details to any server. Your cart and animation preference are saved in your own browser.</p>
+    <p>A live store should state what it collects, why, how long it keeps it and how to ask for deletion.</p>
+  </template>
+  <template id="legal-terms" data-title="Terms of sale">
+    <p>Orders placed on this demo site are not real and create no contract with Ok Beverages Pvt Ltd.</p>
+    <p>Prices shown for LipChoice products are placeholders.</p>
+  </template>
+  <template id="legal-refunds" data-title="Refunds and returns">
+    <p>Proposed policy: report damaged or unsealed LipChoice bottles within 48 hours of delivery for a replacement or refund.</p>
+  </template>
+  <template id="legal-shipping" data-title="Delivery policy">
+    <p>Proposed policy: delivery costs ₹40 and is free on orders of ₹300 or more. Ok Beverages Pvt Ltd should list serviceable areas and timelines here.</p>
+  </template>
+
+  <div class="toast" role="status" aria-live="polite"></div>
+  <noscript><p class="noscript">Please enable JavaScript to use the cart and checkout.</p></noscript>
+</body>
+</html>
