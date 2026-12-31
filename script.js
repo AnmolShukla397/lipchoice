@@ -307,11 +307,77 @@
 
     const unpinned = motionOff() || shortScreen.matches;
     setPour(unpinned ? 1 : clamp((68 - box.top) / (box.height - view + 68)));
-    if (motionOff()) renderHero(); // no animation loop, so draw the still frame here
+
+    const tideBox = tide.getBoundingClientRect();
+    tideP = clamp((68 - tideBox.top) / (tideBox.height - view + 68));
+    cue.classList.toggle('is-hidden', tideP > 0.02);
+    slosh = Math.min(30, slosh + Math.abs(scrollY - lastY) * 0.12); // faster scroll, rougher water
+    lastY = scrollY;
+
+    if (motionOff()) { renderHero(); drawTide(0); } // no animation loop, so draw still frames here
   }
   const queueScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
   addEventListener('scroll', queueScroll, { passive: true });
   addEventListener('resize', queueScroll);
+
+  /* =========================================================
+     Hero tide: each pour is a scene clipped to a moving water surface
+     ========================================================= */
+  const tide = $('.tide'), tideStage = $('.tide-stage');
+  const pools = $$('.scene[data-pour]'), backs = $$('.wave-back');
+  const crest = $('.crest path'), tideGauge = $('.tide-gauge'), tideTag = $('.tide-gauge output');
+  const cue = $('.scroll-cue');
+  const POURS = [[0.04, 0.28], [0.36, 0.62], [0.7, 0.94]]; // scroll range of each pour
+  let tideP = 0, slosh = 0, lastY = scrollY, tideW = 0, tideH = 0;
+  const bump = { x: 0, height: 0 };                         // where the pointer disturbs the surface
+
+  function surface(base, amp, time) {
+    const points = [];
+    for (let i = 0; i <= 48; i++) {
+      const x = tideW * i / 48;
+      const near = Math.exp(-(((x - bump.x) / 90) ** 2));
+      const y = base + amp * Math.sin(x * 0.0085 + time * 1.7) + amp * 0.55 * Math.sin(x * 0.021 - time * 2.6)
+        + bump.height * near * Math.sin(time * 9);
+      points.push(`${x.toFixed(1)}px ${y.toFixed(1)}px`);
+    }
+    return points;
+  }
+  const below = points => `polygon(${points.join(',')},${tideW}px ${tideH}px,0px ${tideH}px)`;
+
+  function drawTide(time) {
+    const flat = motionOff() || shortScreen.matches;
+    let line = '', level = tideH, amount = 0;
+    pools.forEach((pool, i) => {
+      const [from, to] = POURS[i];
+      let fill = clamp((tideP - from) / (to - from));
+      if (i === 0) fill = 0.1 + fill * 0.9;                 // a shallow pool waits at the bottom
+      if (flat || !fill) {
+        pool.style.clipPath = backs[i].style.clipPath = flat ? 'none' : 'inset(100% 0 0 0)';
+        return;
+      }
+      const y = tideH - fill * (tideH + 80);                // overshoot so a full pour covers the screen
+      const amp = 6 + slosh;
+      const front = surface(y, amp, time + i * 2);
+      pool.style.clipPath = below(front);
+      backs[i].style.clipPath = below(surface(y - 20, amp * 1.25, -time * 0.8 + i));
+      level = y; amount = fill;
+      line = fill < 1 ? 'M' + front.join(' L').replace(/px/g, '') : '';
+    });
+    crest.setAttribute('d', line);
+    tideTag.textContent = `${Math.round(amount * 100) * 10} ml`;
+    tideGauge.style.setProperty('--level', `${clamp(level, 14, tideH - 14)}px`);
+  }
+
+  new ResizeObserver(() => {
+    tideW = tideStage.clientWidth;
+    tideH = tideStage.clientHeight;
+    drawTide(0);
+  }).observe(tideStage);
+  tideStage.addEventListener('pointermove', e => {
+    if (motionOff()) return;
+    bump.x = e.clientX - tideStage.getBoundingClientRect().left;
+    bump.height = 16;
+  });
 
   /* =========================================================
      Realistic bottle and water, drawn by one WebGL shader.
@@ -585,7 +651,7 @@
      ========================================================= */
   const hero = $('.hero'), heroStage = $('.hero-stage'), slot = $('.bottle-slot');
   const heroCanvas = $('.hero-canvas'), gauge = $('.gauge'), readout = $('.gauge output');
-  const steps = $$('.journey-steps li'), cue = $('.scroll-cue');
+  const steps = $$('.journey-steps li');
   const water = createBottle(heroCanvas);
   hero.classList.toggle('no-webgl', !water);
 
@@ -619,7 +685,6 @@
   function setPour(p) {
     pour = [clamp((p - 0.04) / 0.78), clamp(p / 0.04), clamp((p - 0.82) / 0.05), clamp((p - 0.88) / 0.08)];
     readout.textContent = `${Math.round(pour[0] * 100) * 10} ml`;
-    cue.classList.toggle('is-hidden', p > 0.02);
     const active = Math.min(steps.length - 1, Math.floor(p * steps.length));
     steps.forEach((step, i) => step.classList.toggle('is-active', i === active));
   }
@@ -807,13 +872,18 @@
   const watcher = new IntersectionObserver(entries => entries.forEach(entry => {
     visible[entry.isIntersecting ? 'add' : 'delete'](entry.target);
   }));
-  [hero, eco, followLine].forEach(el => watcher.observe(el));
+  [tide, hero, eco, followLine].forEach(el => watcher.observe(el));
 
   let previous = performance.now(), frameId = 0;
   function frame(now) {
     const dt = Math.min((now - previous) / 1000, 0.05);
     previous = now;
 
+    if (visible.has(tide)) {
+      slosh *= 0.95;
+      bump.height *= 0.95;
+      drawTide(now / 1000);
+    }
     if (visible.has(hero)) {
       clock += dt;
       renderHero();

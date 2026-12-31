@@ -62,7 +62,7 @@ button { cursor: pointer; }
 @keyframes ripple { to { transform: scale(12); opacity: 0; } }
 
 /* ---------- Header ---------- */
-.site-header { position: sticky; top: 0; z-index: 20; background: rgb(3 21 34 / .9); color: var(--white); backdrop-filter: blur(10px); border-bottom: 1px solid rgb(255 255 255 / .12); }
+.site-header { position: sticky; top: 0; z-index: 20; background: rgb(3 21 34 / .97); color: var(--white); backdrop-filter: blur(10px); border-bottom: 1px solid rgb(255 255 255 / .12); }
 .header-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; height: var(--header); }
 .logo { display: grid; line-height: 1.1; text-decoration: none; color: var(--white); }
 .logo-name { font: 1.6rem var(--display); }
@@ -87,13 +87,35 @@ button { cursor: pointer; }
 [aria-expanded="true"] .menu-lines::after { transform: rotate(-45deg); }
 .scroll-level { position: absolute; left: 0; bottom: -1px; width: 100%; height: 3px; background: var(--coral); transform-origin: left; transform: scaleX(0); }
 
-/* ---------- Hero: scroll to pour ---------- */
+/* ---------- Hero tide ---------- */
+.tide { position: relative; height: 420vh; }
+.tide-stage { position: sticky; top: var(--header); height: calc(100svh - var(--header)); overflow: hidden; }
+.scene, .wave-back { position: absolute; inset: 0; }
+.js .scene[data-pour], .js .wave-back { clip-path: inset(100% 0 0 0); }
+.scene { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 2rem max(1rem, calc((100% - 1160px) / 2)) 6rem; color: var(--white); }
+.scene-0 { background: var(--mist); color: var(--ink); }
+.scene-1, .back-1 { background: linear-gradient(#2370a8, #0b2f55); }
+.scene-2, .back-2 { background: linear-gradient(#16aeb8, #045564); }
+.scene-3, .back-3 { background: linear-gradient(#0b3656, var(--abyss)); }
+.wave-back { opacity: .45; pointer-events: none; }
+.scene[data-pour]::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(104deg, transparent 0 9vw, rgb(255 255 255 / .06) 13vw, transparent 18vw); -webkit-mask-image: linear-gradient(#000, transparent 85%); mask-image: linear-gradient(#000, transparent 85%); }
+.giant { font: clamp(4rem, 17vw, 14rem)/1 var(--display); letter-spacing: -.02em; margin: 0 0 .12em; max-width: none; }
+.scene h1, .scene-lines { font: clamp(1.3rem, 2.4vw, 2rem)/1.45 var(--display); letter-spacing: 0; margin: 0; }
+.scene-note { margin-top: .4rem; }
+.crest { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.crest path { fill: none; stroke: rgb(255 255 255 / .75); stroke-width: 2; filter: drop-shadow(0 0 5px rgb(190 244 255 / .9)); }
+.tide-gauge { --level: 90%; position: absolute; top: 0; bottom: 0; right: 0; width: 18px; pointer-events: none; background: repeating-linear-gradient(transparent 0 15px, rgb(125 180 200 / .65) 15px 16px); }
+.tide-gauge output { position: absolute; right: 22px; top: var(--level); transform: translateY(-50%); white-space: nowrap; padding: .1rem .5rem; border-radius: 4px; background: var(--abyss); color: var(--white); font: .95rem var(--display); font-variant-numeric: tabular-nums; }
+.tide-actions { position: absolute; left: max(1rem, calc((100% - 1160px) / 2)); bottom: 1.25rem; display: flex; align-items: center; gap: 1.5rem; }
+.tide-actions .scroll-cue { color: var(--white); mix-blend-mode: difference; }
+.tide .motion-toggle { right: 2.2rem; }
+
+/* ---------- Bottle fill ---------- */
 .hero { position: relative; height: 440vh; background: var(--abyss); color: var(--white); }
-.journey-anchor { position: absolute; top: 90vh; }
 .hero-stage { position: sticky; top: var(--header); height: calc(100svh - var(--header)); overflow: hidden; }
 .hero-canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero-grid { position: relative; height: 100%; display: grid; grid-template-columns: 1fr clamp(240px, 28vw, 380px) 1fr; grid-template-rows: minmax(0, 1fr); gap: 2rem; align-items: center; }
-.hero h1 { font-size: clamp(2.6rem, 5vw, 4.6rem); }
+.hero-copy h2 { font-size: clamp(2.6rem, 5vw, 4.6rem); }
 .hero-copy p { max-width: 40ch; color: #c5e3ea; }
 .hero-actions { margin-top: 1.5rem; }
 .bottle-slot { align-self: stretch; margin-block: 2vh 4vh; min-height: 0; display: grid; place-items: center; cursor: crosshair; }
@@ -114,7 +136,7 @@ button { cursor: pointer; }
 .gauge i { position: absolute; left: 0; bottom: calc(2.2% + var(--f) * 79%); transform: translateY(50%); font-style: normal; display: flex; align-items: center; gap: .4rem; }
 .gauge i::before { content: ""; width: 14px; height: 1px; background: currentColor; }
 .gauge output { position: absolute; left: 0; bottom: 0; font: 1.6rem var(--display); color: var(--white); white-space: nowrap; }
-.scroll-cue { position: absolute; left: 1rem; bottom: 1rem; margin: 0; font-size: .85rem; color: var(--aqua); transition: opacity .3s; }
+.scroll-cue { font-size: .85rem; color: var(--aqua); transition: opacity .3s; }
 .scroll-cue::after { content: ""; display: inline-block; width: 1px; height: 26px; margin-left: .6rem; vertical-align: middle; background: currentColor; animation: drip 1.6s ease-in-out infinite; }
 .scroll-cue.is-hidden { opacity: 0; }
 @keyframes drip { 50% { transform: scaleY(.35) translateY(20px); } }
@@ -258,7 +280,7 @@ dialog::backdrop { background: rgb(6 50 74 / .5); }
 }
 @media (max-width: 760px) {
   .hero-grid { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr) auto; gap: 0; padding-block: .75rem 3.2rem; text-align: center; }
-  .hero h1 { font-size: clamp(1.9rem, 8.5vw, 3rem); margin: 0; text-shadow: 0 0 10px var(--abyss), 0 0 22px var(--abyss); }
+  .hero-copy h2 { font-size: clamp(1.9rem, 8.5vw, 3rem); margin: 0; text-shadow: 0 0 10px var(--abyss), 0 0 22px var(--abyss); }
   .hero-copy p, .hero-actions { display: none; }
   .bottle-slot { margin: 0; }
   .hero-steps { justify-self: center; font-size: .9rem; line-height: 1.45; }
@@ -268,6 +290,9 @@ dialog::backdrop { background: rgb(6 50 74 / .5); }
   .minerals { margin-block: .3rem; gap: .1rem 1rem; text-align: left; }
   .gauge i { display: none; }
   .gauge output { font-size: 1.1rem; }
+  .scene { padding-inline: 1rem 2.5rem; }
+  .giant { font-size: 19vw; }
+  .tide-actions .scroll-cue { display: none; }
   .split, .footer-grid, .checkout-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 420px) {
@@ -286,7 +311,13 @@ dialog::backdrop { background: rgb(6 50 74 / .5); }
   .bottle-slot { min-height: 520px; }
   .js .journey-steps { display: block; }
   .js .journey-steps li { opacity: 1; transform: none; margin-bottom: 1.5rem; }
-  .hero .scroll-cue { display: none; }
+  .tide { height: auto; }
+  .tide-stage { position: relative; top: 0; height: auto; overflow: visible; }
+  .scene { position: relative; min-height: 70svh; clip-path: none !important; }
+  .wave-back,   .crest,   .tide-gauge { display: none; }
+  .tide-actions { position: static; padding: 1rem; background: var(--abyss); }
+  .tide .motion-toggle { top: 1rem; bottom: auto; background: var(--abyss); }
+  .scroll-cue { display: none; }
 }
 html.motion-off { scroll-behavior: auto; }
 html.motion-off *, html.motion-off *::before, html.motion-off *::after { animation: none !important; transition: none !important; }
@@ -297,6 +328,12 @@ html.motion-off .bottle-slot { min-height: 560px; }
 html.motion-off .journey-steps { display: block; }
 html.motion-off .journey-steps li { opacity: 1; transform: none; margin-bottom: 1.5rem; }
 html.motion-off .scroll-cue { display: none; }
+html.motion-off .tide { height: auto; }
+html.motion-off .tide-stage { position: relative; top: 0; height: auto; overflow: visible; }
+html.motion-off .scene { position: relative; min-height: 70svh; clip-path: none !important; }
+html.motion-off .wave-back, html.motion-off .crest, html.motion-off .tide-gauge { display: none; }
+html.motion-off .tide-actions { position: static; padding: 1rem; background: var(--abyss); }
+html.motion-off .tide .motion-toggle { top: 1rem; bottom: auto; background: var(--abyss); }
 html.motion-off .reveal { opacity: 1; transform: none; }
 html.motion-off .cursor-orbit { display: none; }
 /* Without the cycling portal, show all its messages as a plain list */

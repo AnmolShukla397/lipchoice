@@ -82,16 +82,48 @@
   </header>
 
   <main id="main">
-    <!-- ============ Hero: scroll to pour ============ -->
-    <section class="hero" id="top" aria-labelledby="hero-title">
-      <span class="journey-anchor" id="journey"></span>
+    <!-- ============ Hero: the tide rises as you scroll ============ -->
+    <section class="tide" id="top" aria-labelledby="hero-title">
+      <div class="tide-stage">
+        <div class="scene scene-0">
+          <p class="giant">LipChoice</p>
+          <h1 id="hero-title">Clear from the first drop.</h1>
+          <p class="scene-note">Packaged drinking water from Ok Beverages Pvt Ltd.</p>
+        </div>
+        <div class="wave-back back-1" aria-hidden="true"></div>
+        <div class="scene scene-1" data-pour>
+          <h2 class="giant">Purity</h2>
+          <p class="scene-lines">Filtered in stages.<br>Treated with UV and ozone.<br>Checked batch by batch.</p>
+        </div>
+        <div class="wave-back back-2" aria-hidden="true"></div>
+        <div class="scene scene-2" data-pour>
+          <h2 class="giant">Balance</h2>
+          <p class="scene-lines">Calcium and magnesium.<br>Soft on the tongue.<br>Nothing heavy.</p>
+        </div>
+        <div class="wave-back back-3" aria-hidden="true"></div>
+        <div class="scene scene-3" data-pour>
+          <h2 class="giant">Source</h2>
+          <p class="scene-lines">Drawn from underground.<br>Kept away from run-off.<br>Sealed at the plant.</p>
+        </div>
+        <svg class="crest" aria-hidden="true"><path/></svg>
+        <div class="tide-gauge" aria-hidden="true"><output>100 ml</output></div>
+        <div class="tide-actions">
+          <a class="btn" href="#shop">Shop water</a>
+          <span class="scroll-cue" aria-hidden="true">Scroll to pour</span>
+        </div>
+        <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false">Pause animations</button>
+      </div>
+    </section>
+
+    <!-- ============ Bottle fill: scroll to pour ============ -->
+    <section class="hero" id="journey" aria-labelledby="journey-title">
       <div class="hero-stage">
         <!-- WebGL: backdrop, bottle, water and pointer ripples -->
         <canvas class="hero-canvas" aria-hidden="true"></canvas>
 
         <div class="wrap hero-grid">
           <div class="hero-copy">
-            <h1 id="hero-title">Clear from the first drop.</h1>
+            <h2 id="journey-title">Watch it fill.</h2>
             <p>LipChoice is drinking water from a protected source, filtered in stages and balanced with minerals for a soft, clean taste.</p>
             <div class="hero-actions">
               <a class="btn" href="#shop">Shop water</a>
@@ -135,7 +167,6 @@
           <i style="--f:.25">250</i><i style="--f:.5">500</i><i style="--f:.75">750</i><i style="--f:1">1000</i>
           <output>0 ml</output>
         </div>
-        <p class="scroll-cue" aria-hidden="true">Scroll to pour</p>
 
       <!-- Follow text: trails the cursor on desktop -->
       <svg class="cursor-orbit" viewBox="0 0 120 120" aria-hidden="true">
@@ -143,7 +174,6 @@
         <text><textPath href="#orbit-path" textLength="272">touch the water, make a ripple,</textPath></text>
       </svg>
 
-        <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false">Pause animations</button>
       </div>
     </section>
 
