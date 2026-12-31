@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>LipChoice | Packaged drinking water by Ok Beverages Pvt Ltd</title>
   <meta name="description" content="LipChoice is clean, mineral-balanced drinking water from Ok Beverages Pvt Ltd. Order bottles and cases online.">
-  <meta name="theme-color" content="#ffffff">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2C16 2 6 14 6 20a10 10 0 0 0 20 0C26 14 16 2 16 2Z' fill='%230a7ea4'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#031522">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2C16 2 6 14 6 20a10 10 0 0 0 20 0C26 14 16 2 16 2Z' fill='%23ff6b57'/%3E%3C/svg%3E">
   <!-- Optional web fonts. Offline, the system fallbacks in styles.css are used. -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -28,16 +28,11 @@
         <stop offset="1" stop-color="#6cc3d6" stop-opacity=".9"/>
       </linearGradient>
       <linearGradient id="cap" x1="0" x2="1">
-        <stop offset="0" stop-color="#063f5c"/><stop offset=".35" stop-color="#1583ab"/><stop offset="1" stop-color="#052f46"/>
+        <stop offset="0" stop-color="#d9483a"/><stop offset=".35" stop-color="#ff7b66"/><stop offset="1" stop-color="#b93528"/>
       </linearGradient>
       <linearGradient id="water-fill" x1="0" x2="0" y1="0" y2="1">
         <stop offset="0" stop-color="#7fdbe6"/><stop offset="1" stop-color="#0a7ea4"/>
       </linearGradient>
-      <!-- Liquid distortion, animated from script.js when the hero bottle is hovered or tapped -->
-      <filter id="liquid" x="-15%" y="-5%" width="130%" height="110%">
-        <feTurbulence id="liquid-noise" type="fractalNoise" baseFrequency="0.01 0.06" numOctaves="1" seed="4" result="noise"/>
-        <feDisplacementMap id="liquid-map" in="SourceGraphic" in2="noise" scale="0" xChannelSelector="R" yChannelSelector="G"/>
-      </filter>
     </defs>
 
     <symbol id="bottle" viewBox="0 0 100 300">
@@ -87,29 +82,60 @@
   </header>
 
   <main id="main">
-    <!-- ============ Hero ============ -->
+    <!-- ============ Hero: scroll to pour ============ -->
     <section class="hero" id="top" aria-labelledby="hero-title">
-      <!-- WebGL water surface: caustics, distortion and pond ripples -->
-      <canvas class="hero-water" aria-hidden="true"></canvas>
+      <span class="journey-anchor" id="journey"></span>
+      <div class="hero-stage">
+        <!-- WebGL: backdrop, bottle, water and pointer ripples -->
+        <canvas class="hero-canvas" aria-hidden="true"></canvas>
 
-      <div class="wrap hero-grid">
-        <div class="hero-copy">
-          <h1 id="hero-title">Clear from the first drop.</h1>
-          <p>LipChoice is drinking water from a protected source, filtered in stages and balanced with minerals for a soft, clean taste.</p>
-          <div class="hero-actions">
-            <a class="btn" href="#shop">Shop water</a>
-            <a class="btn btn-ghost" href="#journey">See how it's filled</a>
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <h1 id="hero-title">Clear from the first drop.</h1>
+            <p>LipChoice is drinking water from a protected source, filtered in stages and balanced with minerals for a soft, clean taste.</p>
+            <div class="hero-actions">
+              <a class="btn" href="#shop">Shop water</a>
+            </div>
+          </div>
+
+          <div class="bottle-slot" role="img" aria-label="A LipChoice 1 litre bottle that fills with water as you scroll">
+            <svg class="bottle-fallback" viewBox="0 0 100 300" aria-hidden="true"><use href="#bottle"/></svg>
+          </div>
+
+          <div class="hero-steps">
+            <ol class="journey-steps">
+              <li class="is-active">
+                <h3>Drawn at the source</h3>
+                <p>Water starts underground, in a protected source kept well away from surface run-off.</p>
+              </li>
+              <li>
+                <h3>Filtered in stages</h3>
+                <p>Sand, carbon and fine membranes each take out what the one before left behind, followed by UV and ozone treatment.</p>
+              </li>
+              <li>
+                <h3>Balanced with minerals</h3>
+                <p>A measured blend goes back in for a soft, rounded taste.</p>
+                <dl class="minerals">
+                  <div><dt>Calcium</dt><dd>20 mg/L</dd></div>
+                  <div><dt>Magnesium</dt><dd>10 mg/L</dd></div>
+                  <div><dt>TDS</dt><dd>90 mg/L</dd></div>
+                  <div><dt>pH</dt><dd>7.4</dd></div>
+                </dl>
+                <small>Illustrative values. Replace with your lab report.</small>
+              </li>
+              <li>
+                <h3>Sealed and checked</h3>
+                <p>Bottles are filled, capped and batch-coded in one enclosed line.</p>
+              </li>
+            </ol>
           </div>
         </div>
 
-        <!-- IMAGE SLOT: hero product shot. Swap the <svg> for <img src="..." alt="...">. -->
-        <div class="hero-product" data-image-slot="hero">
-          <svg class="hero-bottle" viewBox="0 0 100 300" role="img" aria-label="A 1 litre bottle of LipChoice water">
-            <use href="#bottle"/>
-          </svg>
-          <div class="hero-rings" aria-hidden="true"><i></i><i></i><i></i></div>
+        <div class="gauge" aria-hidden="true">
+          <i style="--f:.25">250</i><i style="--f:.5">500</i><i style="--f:.75">750</i><i style="--f:1">1000</i>
+          <output>0 ml</output>
         </div>
-      </div>
+        <p class="scroll-cue" aria-hidden="true">Scroll to pour</p>
 
       <!-- Follow text: trails the cursor on desktop -->
       <svg class="cursor-orbit" viewBox="0 0 120 120" aria-hidden="true">
@@ -117,7 +143,8 @@
         <text><textPath href="#orbit-path" textLength="272">touch the water, make a ripple,</textPath></text>
       </svg>
 
-      <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false">Pause animations</button>
+        <button class="motion-toggle" type="button" data-motion-toggle aria-pressed="false">Pause animations</button>
+      </div>
     </section>
 
     <!-- ============ Letter portal ============ -->
@@ -201,67 +228,6 @@
             <button class="btn btn-block" type="button" data-add>Add to cart <span class="visually-hidden">case of 12</span></button>
           </li>
         </ul>
-      </div>
-    </section>
-
-    <!-- ============ Pour scroll ============ -->
-    <section class="journey" id="journey" aria-labelledby="journey-title">
-      <div class="journey-stage">
-        <div class="wrap journey-grid">
-          <div class="journey-copy">
-            <h2 id="journey-title">Watch a bottle fill</h2>
-            <ol class="journey-steps">
-              <li class="is-active">
-                <h3>Drawn at the source</h3>
-                <p>Water starts underground, in a protected source kept well away from surface run-off.</p>
-              </li>
-              <li>
-                <h3>Filtered in stages</h3>
-                <p>Sand, carbon and fine membranes each take out what the one before left behind, followed by UV and ozone treatment.</p>
-              </li>
-              <li>
-                <h3>Balanced with minerals</h3>
-                <p>A measured blend goes back in for a soft, rounded taste.</p>
-                <dl class="minerals">
-                  <div><dt>Calcium</dt><dd>20 mg/L</dd></div>
-                  <div><dt>Magnesium</dt><dd>10 mg/L</dd></div>
-                  <div><dt>TDS</dt><dd>90 mg/L</dd></div>
-                  <div><dt>pH</dt><dd>7.4</dd></div>
-                </dl>
-                <small>Illustrative values. Replace with your lab report.</small>
-              </li>
-              <li>
-                <h3>Sealed and checked</h3>
-                <p>Bottles are filled, capped and batch-coded in one enclosed line.</p>
-              </li>
-            </ol>
-          </div>
-
-          <svg class="pour" viewBox="0 0 320 640" role="img" aria-label="Water pouring into a LipChoice bottle as you scroll">
-            <defs>
-              <clipPath id="pour-clip">
-                <path d="M138 150H182V185C182 205 230 215 230 255V575Q230 600 205 600H115Q90 600 90 575V255C90 215 138 205 138 185Z"/>
-              </clipPath>
-            </defs>
-            <path d="M138 150H182V185C182 205 230 215 230 255V575Q230 600 205 600H115Q90 600 90 575V255C90 215 138 205 138 185Z" fill="#f2fbfd"/>
-            <g clip-path="url(#pour-clip)">
-              <g class="pour-water" transform="translate(0 610)">
-                <path class="wave" d="M-160 0q40-14 80 0t80 0t80 0t80 0t80 0t80 0t80 0V460H-160Z" fill="url(#water-fill)"/>
-              </g>
-            </g>
-            <rect class="pour-stream" x="154" y="62" width="12" height="0" rx="6" fill="#4cc3d9"/>
-            <path d="M138 150H182V185C182 205 230 215 230 255V575Q230 600 205 600H115Q90 600 90 575V255C90 215 138 205 138 185Z" fill="none" stroke="#2f9db9" stroke-width="3"/>
-            <path d="M108 265V560" stroke="#fff" stroke-width="10" stroke-linecap="round" opacity=".7"/>
-            <g class="pour-label" opacity="0">
-              <rect x="90" y="340" width="140" height="110" fill="#fff" stroke="#bfe6ee"/>
-              <text x="160" y="405" text-anchor="middle" class="pour-brand">LipChoice</text>
-            </g>
-            <g class="pour-cap" opacity="0">
-              <rect x="132" y="120" width="56" height="30" rx="5" fill="url(#cap)"/>
-            </g>
-            <path d="M124 0h72v38l-20 24h-32l-20-24z" fill="#0b4f6c"/>
-          </svg>
-        </div>
       </div>
     </section>
 

@@ -292,164 +292,356 @@
   $$('.reveal').forEach(el => revealer.observe(el));
 
   /* =========================================================
-     Pour scroll: progress through the section fills the bottle
+     Scroll position: progress bar and pour progress
      ========================================================= */
-  const journey = $('.journey');
-  const stream = $('.pour-stream'), water = $('.pour-water'), cap = $('.pour-cap'), label = $('.pour-label');
-  const steps = $$('.journey-steps li');
   const level = $('.scroll-level');
-
-  function drawPour(p) {
-    const fill = clamp((p - 0.05) / 0.8);
-    const y = 610 - fill * 435;                       // water surface inside the 640-unit SVG
-    const drain = clamp((p - 0.83) / 0.07);           // tail of the stream falling away
-    const top = 62 + (Math.min(y, 600) - 62) * drain;
-    const bottom = 62 + (Math.min(y, 600) - 62) * clamp(p / 0.05);
-    stream.setAttribute('y', top);
-    stream.setAttribute('height', Math.max(0, bottom - top));
-    water.setAttribute('transform', `translate(${Math.sin(p * 30) * 60} ${y})`);
-    const sealed = clamp((p - 0.9) / 0.07);
-    cap.setAttribute('opacity', sealed);
-    cap.setAttribute('transform', `translate(0 ${(sealed - 1) * 40})`);
-    label.setAttribute('opacity', clamp((p - 0.88) / 0.08));
-  }
-
   let ticking = false;
   function onScroll() {
     ticking = false;
     // Read all layout first, then write, to avoid thrashing.
-    const box = journey.getBoundingClientRect();
+    const box = hero.getBoundingClientRect();
     const view = innerHeight;
     const pageMax = root.scrollHeight - view;
 
     level.style.transform = `scaleX(${pageMax > 0 ? clamp(scrollY / pageMax) : 0})`;
 
     const unpinned = motionOff() || shortScreen.matches;
-    const p = unpinned ? 1 : clamp(-(box.top - 68) / (box.height - view + 68));
-    drawPour(p);
-    const active = Math.min(steps.length - 1, Math.floor(p * steps.length));
-    steps.forEach((step, i) => step.classList.toggle('is-active', i === active));
+    setPour(unpinned ? 1 : clamp((68 - box.top) / (box.height - view + 68)));
+    if (motionOff()) renderHero(); // no animation loop, so draw the still frame here
   }
   const queueScroll = () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } };
   addEventListener('scroll', queueScroll, { passive: true });
   addEventListener('resize', queueScroll);
 
   /* =========================================================
-     Liquid distortion, part 1: WebGL water behind the hero
+     Realistic bottle and water, drawn by one WebGL shader.
+     Used for the scroll-pour hero and for the product photos.
      ========================================================= */
-  const hero = $('.hero');
-  const water3d = (() => {
-    const canvas = $('.hero-water');
-    const gl = canvas.getContext('webgl', { antialias: false });
-    if (!gl) return null; // the CSS gradient on .hero is the fallback
+  const SHADER = `
+    precision highp float;
+    uniform vec2 res;
+    uniform vec3 box;            // bottle centre x, base y, height (canvas pixels)
+    uniform vec4 state;          // fill, stream head, stream tail, cap
+    uniform float t, solo;       // solo = product photo on a transparent background
+    uniform sampler2D label;
+    uniform vec3 drops[8];
 
-    const vertex = 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }';
-    const fragment = `
-      #ifdef GL_FRAGMENT_PRECISION_HIGH
-      precision highp float;
-      #else
-      precision mediump float;
-      #endif
-      uniform vec2 res; uniform float t; uniform vec3 drops[8];
+    float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+    float noise(vec2 p) {
+      vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f);
+      return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.), f.x), f.y);
+    }
+    float caustic(vec2 p) {
+      for (int i = 1; i < 4; i++) { float f = float(i); p += vec2(sin(p.y * f + t * .6), cos(p.x * f + t * .5)) / f; }
+      return pow(abs(sin(p.x + p.y)), 8.);
+    }
+    float rib(float y, float at) { float d = (y - at) / .009; return exp(-d * d); }
 
-      float caustic(vec2 p) {
-        for (int i = 1; i < 4; i++) {
-          float f = float(i);
-          p += vec2(sin(p.y * f + t * .35), cos(p.x * f + t * .28)) / f;
+    // Silhouette of a 1 litre PET bottle: radius at height y (bottle height = 1)
+    float radius(float y) {
+      if (y < 0. || y > .958) return 0.;
+      float r = .135;
+      if (y < .055) { float k = 1. - y / .055; r -= .03 * k * k; }
+      r -= .003 * (step(.255, y) - step(.505, y));
+      r -= .0065 * (rib(y, .085) + rib(y, .13) + rib(y, .175) + rib(y, .225) + rib(y, .535) + rib(y, .585));
+      if (y > .63) {
+        float s = clamp((y - .63) / .21, 0., 1.);
+        r = .043 + .092 * mix(1. - s * s, 1. - s * s * (3. - 2. * s), .5);
+      }
+      if (y > .895 && y < .913) r = .058;
+      else if (y > .913) r = .044 + .0035 * sin(y * 560.);
+      return r;
+    }
+
+    vec3 backdrop(vec2 uv) {
+      vec2 q = (uv * res - vec2(box.x, box.y + box.z * .48)) / box.z;
+      if (solo > .5) return mix(vec3(.015, .09, .15), vec3(.04, .2, .29), clamp(q.y + .5, 0., 1.));
+      vec3 c = mix(vec3(.008, .05, .09), vec3(.012, .11, .175), uv.y);
+      vec2 g = q * vec2(1.6, 1.);
+      c += vec3(.04, .3, .4) * exp(-dot(g, g) * 2.4);
+      c += vec3(.02, .1, .13) * pow(.5 + .5 * sin(uv.x * res.x / res.y * 8. + uv.y * 3. + t * .2), 6.) * uv.y;
+      c += vec3(.05, .22, .26) * caustic(q * vec2(5., 11.)) * smoothstep(-.3, -.6, q.y);
+      return c;
+    }
+
+    float level() { return .022 + state.x * .79; }
+    float pouring() { return state.y * (1. - state.z); }
+
+    // The falling stream. Returns colour and coverage.
+    vec4 stream(vec2 p, vec2 uv) {
+      float top = (res.y - box.y) / box.z + .02, end = level();
+      float lo = mix(top, end, state.y), hi = mix(top, end, state.z);
+      if (p.y < lo || p.y > hi) return vec4(0.);
+      float x = p.x - .0035 * sin(p.y * 31. + t * 19.) * smoothstep(1.3, end, p.y);
+      float w = .0105 + .007 * smoothstep(end, 1.35, p.y) + .003 * (noise(vec2(p.y * 24. + t * 17., 1.)) - .5);
+      float s = x / w, a = smoothstep(1.12, .82, abs(s));
+      if (a <= 0.) return vec4(0.);
+      vec3 c = backdrop(uv - vec2(s * .03, 0.)) * .8;
+      c += vec3(.45, .8, .9) * (.16 + .55 * pow(min(abs(s), 1.), 3.) + .42 * noise(vec2(s * 2.5, p.y * 11. + t * 21.)));
+      c += vec3(.8) * exp(-pow((s + .45) * 6., 2.));
+      return vec4(c, a);
+    }
+
+    vec4 bottle(vec2 p, vec2 uv) {
+      float x = p.x, y = p.y, px = 1.2 / box.z;
+      float r = radius(y);
+      float feet = .011 * (1. - abs(sin(x * 34.)));      // petaloid base
+      float cover = smoothstep(r + px, r - px, abs(x)) * step(feet, y);
+      if (cover <= 0.) return vec4(0.);
+      float s = clamp(x / r, -.999, .999), nz = sqrt(1. - s * s);
+      float slope = clamp((radius(y + .004) - radius(y - .004)) / .008, -1.5, 1.5);
+      if (y > .945 || abs(y - .904) < .014) slope = 0.;
+
+      vec3 col = backdrop(uv + vec2(-s * .012, slope * .006)) * 1.06 + vec3(.008, .025, .03);
+
+      float lev = level(), pour = pouring();
+      float ri = r * .968, rl = radius(lev) * .968;
+      if (state.x > .001 && abs(x) < ri) {
+        float wave = pour * (.0055 * sin(x * 95. + t * 11.) + .004 * sin(x * 51. - t * 14.)) + .0012 * sin(x * 33. + t * 2.2);
+        float ey = .17 * sqrt(max(rl * rl - x * x, 0.));
+        float front = lev - ey + wave, back = lev + ey + wave;
+        if (y < front) {
+          vec3 w = backdrop(uv + vec2(-s * r * .95 * box.z / res.x, slope * .035));   // lens effect
+          w = mix(w, w * vec3(.5, .9, 1.) + vec3(.012, .13, .19), nz);
+          w += vec3(.02, .17, .23) * nz * (.4 + y);
+          w += vec3(.45, .92, 1.) * pow(abs(s), 8.) * .6;                            // bright inner wall
+          w *= 1. - .3 * exp(-pow((abs(s) - .8) * 11., 2.));
+          w += vec3(.3, .8, .9) * caustic(vec2(x * 24., y * 15.)) * (.07 + .1 * pour);
+          float depth = front - y;
+          float foam = exp(-x * x / (.0011 + depth * .018)) * exp(-depth * 11.) * pour;
+          w += vec3(.75, .93, .97) * foam * smoothstep(.3, 1.05, .65 * noise(vec2(x * 95. + y * 40., y * 95. - x * 40. - t * 7.)) + .45 * noise(vec2(x * 190. - y * 90., y * 190. + x * 90. - t * 13.)) + foam * .35);
+          vec2 g = vec2(x * 46., y * 46. - t * 2.3), id = floor(g);
+          vec2 f = fract(g) - .5 - (vec2(hash(id), hash(id + 7.)) - .5) * .5;
+          float br = .05 + .12 * hash(id + 3.);
+          if (hash(id + 11.) > .9 - .12 * pour) w += vec3(.55, .9, 1.) * smoothstep(.04, 0., abs(length(f) - br)) * .8;
+          col = w;
+        } else if (y < back) {
+          float k = (y - front) / max(back - front, .001);
+          vec3 w = mix(vec3(.08, .38, .5), vec3(.6, .92, .98), k * k);
+          float d = length(vec2(x, (y - lev - wave) / .17));
+          w += vec3(.5) * sin(d * 300. - t * 17.) * exp(-d * 26.) * pour;
+          w += vec3(.8, .95, 1.) * exp(-d * d * 1500.) * pour;
+          col = mix(col, w, .82);
         }
-        return pow(abs(sin(p.x + p.y)), 8.);
+        col += vec3(.75, .97, 1.) * exp(-abs(y - front) / (px * 1.6)) * .7;           // meniscus
       }
 
-      void main() {
-        vec2 uv = gl_FragCoord.xy / res;
-        float aspect = res.x / res.y;
-        vec2 p = vec2(uv.x * aspect, uv.y);
-        float wave = 0.; vec2 bend = vec2(0.);
-        for (int i = 0; i < 8; i++) {
-          float age = t - drops[i].z;
-          if (age > 0. && age < 3.) {
-            vec2 d = p - vec2(drops[i].x * aspect, drops[i].y);
-            float r = length(d);
-            float front = r - age * .28;
-            float w = sin(front * 80.) * exp(-front * front * 220.) * (1. - age / 3.);
-            wave += w;
-            bend += d / (r + .001) * w * .04;
-          }
-        }
-        float depth = smoothstep(.3, 1.25, uv.x + (1. - uv.y) * .35);
-        vec3 col = mix(vec3(.975, .995, 1.), vec3(.56, .85, .9), depth);
-        col += caustic(p * 4. + bend * 8.) * (.07 + .2 * depth);
-        col += max(wave, 0.) * .3;
-        col -= max(-wave, 0.) * vec3(.22, .1, .07);
-        gl_FragColor = vec4(col, 1.);
-      }`;
+      vec4 jet = stream(p, uv);
+      if (y > lev) col = mix(col, jet.rgb, jet.a * .95);
 
+      // Plastic shell: fresnel edge and studio soft-box reflections
+      float fres = pow(1. - nz, 3.);
+      col = mix(col, vec3(.55, .86, .95), fres * .6);
+      col *= 1. - .35 * smoothstep(.96, 1., abs(s));
+      float shine = .42 * exp(-pow((s + .66) * 15., 2.)) + .16 * exp(-pow((s + .47) * 38., 2.))
+                  + .3 * exp(-pow((s - .74) * 24., 2.)) + .06 * exp(-pow((s - .2) * 5., 2.));
+      col += vec3(.85, .96, 1.) * shine * (.8 + .2 * noise(vec2(3., y * 30.)));
+      col += vec3(.6, .85, .95) * max(slope, 0.) * .2 * (.4 + nz);
+      col -= .05 * max(-slope, 0.);
+
+      if (y > .255 && y < .505) {
+        vec3 ink = texture2D(label, vec2(asin(s) / 3.14159 + .5, (y - .255) / .25), -.6).rgb;
+        col = ink * (.36 + .68 * nz - .1 * s) + vec3(shine * .28);
+        col *= 1. - .25 * (exp(-(y - .255) / .004) + exp(-(.505 - y) / .004));
+      } else if (y < lev && y < .86) {
+        // Condensation beads where the bottle holds cold water
+        vec2 g = vec2(asin(s) * r * 62., y * 62.), id = floor(g);
+        vec2 f = fract(g) - .5 - (vec2(hash(id + 1.), hash(id + 5.)) - .5) * .55;
+        float br = .07 + .2 * pow(hash(id + 9.), 3.);
+        if (hash(id + 13.) > .6) {
+          float bead = smoothstep(br, br - .08, length(f)) * min(state.x * 2.5, 1.);
+          col *= 1. - .3 * bead * smoothstep(-br, br, -f.y);
+          col += vec3(.9, .98, 1.) * bead * (smoothstep(br * .45, 0., length(f - vec2(-.35, .35) * br)) * .9
+                 + .2 * smoothstep(0., br, -f.y));
+        }
+      }
+      return vec4(col, cover);
+    }
+
+    vec4 capLayer(vec2 p) {
+      if (state.w <= 0.) return vec4(0.);
+      float x = p.x, y = p.y - (1. - state.w) * .13, px = 1.2 / box.z;
+      float ring = step(.916, y) * step(y, .93), body = step(.934, y) * step(y, .996);
+      float w = ring > .5 ? .053 : .056;
+      float a = smoothstep(w + px, w - px, abs(x)) * max(ring, body) * min(state.w * 3., 1.);
+      if (a <= 0.) return vec4(0.);
+      float s = clamp(x / w, -.999, .999), nz = sqrt(1. - s * s);
+      float ridge = y < .984 ? .84 + .16 * smoothstep(-.3, .3, sin(asin(s) * 46.)) : 1.08;
+      vec3 c = vec3(1., .38, .3) * (.34 + .74 * nz) * mix(1., ridge, body);
+      c += vec3(.5) * exp(-pow((s + .55) * 9., 2.));
+      return vec4(c, a);
+    }
+
+    void main() {
+      vec2 f = gl_FragCoord.xy, uv = f / res, p = (f - box.xy) / box.z;
+      if (solo > .5) {
+        vec4 b = bottle(p, uv), c = capLayer(p);
+        float a = c.a + b.a * (1. - c.a);
+        gl_FragColor = vec4(c.rgb * c.a + b.rgb * b.a * (1. - c.a), a);
+        return;
+      }
+      // Pond ripples from the pointer bend the light behind the bottle
+      vec2 bend = vec2(0.); float glint = 0.;
+      for (int i = 0; i < 8; i++) {
+        float age = t - drops[i].z;
+        if (age > 0. && age < 3.) {
+          vec2 d = (f - drops[i].xy * res) / res.y;
+          float front = length(d) - age * .28;
+          float w = sin(front * 85.) * exp(-front * front * 240.) * (1. - age / 3.);
+          bend += normalize(d + .0001) * w * .025; glint += max(w, 0.);
+        }
+      }
+      vec3 col = backdrop(uv + bend) + vec3(.1, .35, .4) * glint;
+
+      vec4 jet = stream(p, uv);
+      col = mix(col, jet.rgb, jet.a);
+
+      // Floor: shadow and mirror image
+      if (p.y < 0.) {
+        vec4 m = bottle(vec2(p.x + .004 * sin(p.y * 220. + t * 2.) * min(-p.y * 9., 1.), -p.y), uv);
+        col *= 1. - .5 * exp(-pow(p.x / .16, 2.) - pow(p.y / .022, 2.));
+        col = mix(col, m.rgb, m.a * .3 * max(1. + p.y * 4.5, 0.));
+      }
+      vec4 b = bottle(p, uv);
+      col = mix(col, b.rgb, b.a);
+      vec4 c = capLayer(p);
+      col = mix(col, c.rgb, c.a);
+      col += (hash(f) - .5) / 255.;   // dither away gradient banding
+      gl_FragColor = vec4(col, 1.);
+    }`;
+
+  // The wrap-around label, painted on a 2D canvas and used as a texture
+  function paintLabel(size) {
+    const c = document.createElement('canvas');
+    c.width = 1024; c.height = 512;
+    const g = c.getContext('2d');
+    const serif = 'Marcellus, "Palatino Linotype", Georgia, serif';
+    const sans = 'Manrope, "Segoe UI", system-ui, sans-serif';
+    g.fillStyle = '#f8fcfc'; g.fillRect(0, 0, 1024, 512);
+    g.fillStyle = '#ff6b57'; g.fillRect(0, 14, 1024, 12);
+    g.textAlign = 'center';
+    g.fillStyle = '#35c4d6';
+    g.beginPath(); g.moveTo(512, 44); g.bezierCurveTo(530, 72, 546, 88, 546, 104);
+    g.arc(512, 104, 34, 0, Math.PI); g.bezierCurveTo(478, 88, 494, 72, 512, 44); g.fill();
+    g.fillStyle = '#05263d';
+    g.save(); g.translate(512, 0); g.scale(1.18, 1); // the cylinder wrap narrows the artwork
+    g.font = `128px ${serif}`; g.fillText('LipChoice', 0, 262, 580);
+    g.font = `700 38px ${sans}`; g.fillText('Packaged drinking water', 0, 328);
+    g.restore();
+    g.fillStyle = '#07728f';
+    g.beginPath(); g.moveTo(0, 392);
+    g.bezierCurveTo(200, 330, 320, 440, 512, 396); g.bezierCurveTo(720, 348, 850, 440, 1024, 380);
+    g.lineTo(1024, 512); g.lineTo(0, 512); g.fill();
+    g.fillStyle = '#fff';
+    g.font = `700 44px ${sans}`; g.fillText(size, 512, 450);
+    g.font = `500 26px ${sans}`; g.fillText('Ok Beverages Pvt Ltd', 512, 490);
+    return c;
+  }
+
+  function createBottle(canvas) {
+    const gl = canvas.getContext('webgl', { antialias: false, premultipliedAlpha: true });
+    if (!gl) return null;
     const program = gl.createProgram();
-    for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
+    for (const [type, source] of [[gl.VERTEX_SHADER, 'attribute vec2 a; void main(){ gl_Position = vec4(a, 0., 1.); }'], [gl.FRAGMENT_SHADER, SHADER]]) {
       const shader = gl.createShader(type);
       gl.shaderSource(shader, source);
       gl.compileShader(shader);
       gl.attachShader(program, shader);
     }
     gl.linkProgram(program);
-    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) { canvas.hidden = true; return null; }
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
     gl.useProgram(program);
-
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
     const a = gl.getAttribLocation(program, 'a');
     gl.enableVertexAttribArray(a);
     gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
+    const u = name => gl.getUniformLocation(program, name);
+    const uRes = u('res'), uBox = u('box'), uState = u('state'), uTime = u('t'), uSolo = u('solo'), uDrops = u('drops');
 
-    const uRes = gl.getUniformLocation(program, 'res');
-    const uTime = gl.getUniformLocation(program, 't');
-    const uDrops = gl.getUniformLocation(program, 'drops');
-    const drops = new Float32Array(24).fill(-10);
-    let next = 0, time = 0;
-
-    const render = dt => {
-      time += dt;
-      gl.uniform1f(uTime, time);
-      gl.uniform3fv(uDrops, drops);
-      gl.drawArrays(gl.TRIANGLES, 0, 3);
-    };
-    const resize = () => {
-      // Rendered below screen resolution: soft water does not need more, and it saves battery.
-      canvas.width = Math.round(canvas.clientWidth * 0.75);
-      canvas.height = Math.round(canvas.clientHeight * 0.75);
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.uniform2f(uRes, canvas.width, canvas.height);
-      render(0);
-    };
-    new ResizeObserver(resize).observe(canvas);
+    gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    for (const [key, value] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR]]) {
+      gl.texParameteri(gl.TEXTURE_2D, key, value);
+    }
 
     return {
-      render,
-      drop(x, y) { drops.set([x, 1 - y, time], next * 3); next = (next + 1) % 8; }
+      label(size) { gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, paintLabel(size)); gl.generateMipmap(gl.TEXTURE_2D); },
+      draw({ box, state, time = 0, solo = false, drops }) {
+        gl.viewport(0, 0, canvas.width, canvas.height);
+        gl.uniform2f(uRes, canvas.width, canvas.height);
+        gl.uniform3fv(uBox, box);
+        gl.uniform4fv(uState, state);
+        gl.uniform1f(uTime, time);
+        gl.uniform1f(uSolo, solo ? 1 : 0);
+        if (drops) gl.uniform3fv(uDrops, drops);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+      }
     };
-  })();
+  }
 
   /* =========================================================
-     Liquid distortion, part 2: SVG filter on the hero bottle
+     Scroll-pour hero
      ========================================================= */
-  const bottle = $('.hero-bottle'), bottleArt = $('use', bottle);
-  const noise = $('#liquid-noise'), displace = $('#liquid-map');
-  let wobble = 0; // 1 = just touched, 0 = still
+  const hero = $('.hero'), heroStage = $('.hero-stage'), slot = $('.bottle-slot');
+  const heroCanvas = $('.hero-canvas'), gauge = $('.gauge'), readout = $('.gauge output');
+  const steps = $$('.journey-steps li'), cue = $('.scroll-cue');
+  const water = createBottle(heroCanvas);
+  hero.classList.toggle('no-webgl', !water);
 
-  const stir = () => {
-    if (motionOff()) return;
-    wobble = 1;
-    bottleArt.setAttribute('filter', 'url(#liquid)');
-  };
-  bottle.addEventListener('pointerenter', stir);
-  bottle.addEventListener('click', stir);
+  const drops = new Float32Array(24).fill(-10);
+  let nextDrop = 0, clock = 0;
+  let pour = [0, 0, 0, 0];             // fill, stream head, stream tail, cap
+  let bottleBox = [0, 0, 1], scale = 1;
 
-  function updateWobble(dt, now) {
-    if (!wobble) return;
-    wobble = Math.max(0, wobble - dt / 1.4);
-    noise.setAttribute('baseFrequency', `0.01 ${0.05 + Math.sin(now / 160) * 0.015}`);
-    displace.setAttribute('scale', wobble * 16);
-    if (!wobble) bottleArt.removeAttribute('filter');
+  const renderHero = () => water && water.draw({ box: bottleBox, state: pour, time: clock, drops });
+
+  function layoutHero() {
+    const outer = heroStage.getBoundingClientRect(), inner = slot.getBoundingClientRect();
+    const height = Math.min(inner.height * 0.94, inner.width / 0.29);
+    const base = inner.bottom - outer.top - inner.height * 0.05;   // px from stage top
+    const centre = inner.left - outer.left + inner.width / 2;
+    // Capped resolution keeps phones smooth.
+    scale = Math.min(devicePixelRatio || 1, 1.5);
+    heroCanvas.width = Math.round(outer.width * scale);
+    heroCanvas.height = Math.round(outer.height * scale);
+    bottleBox = [centre * scale, (outer.height - base) * scale, height * scale];
+    gauge.style.cssText = `left:${centre + height * 0.17}px;top:${base - height}px;height:${height}px`;
+    renderHero();
+  }
+  if (water) {
+    water.label('1 L');
+    // Repaint once the web fonts arrive
+    document.fonts.ready.then(() => { water.label('1 L'); renderHero(); paintProducts(); });
+  }
+  new ResizeObserver(layoutHero).observe(heroStage);
+
+  function setPour(p) {
+    pour = [clamp((p - 0.04) / 0.78), clamp(p / 0.04), clamp((p - 0.82) / 0.05), clamp((p - 0.88) / 0.08)];
+    readout.textContent = `${Math.round(pour[0] * 100) * 10} ml`;
+    cue.classList.toggle('is-hidden', p > 0.02);
+    const active = Math.min(steps.length - 1, Math.floor(p * steps.length));
+    steps.forEach((step, i) => step.classList.toggle('is-active', i === active));
+  }
+
+  /* Product photos: render the same bottle once and drop it into the product cards */
+  function paintProducts() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 300; canvas.height = 900;
+    const studio = createBottle(canvas);
+    if (!studio) return; // the drawn SVG bottles stay
+    for (const [size, skus] of [['500 ml', ['LC-500', 'LC-500x24']], ['1 L', ['LC-1000', 'LC-1000x12']]]) {
+      studio.label(size);
+      studio.draw({ box: [150, 6, 888], state: [1, 1, 1, 1], solo: true });
+      const src = canvas.toDataURL();
+      skus.forEach(sku => $$(`.product[data-sku="${sku}"] use, .product[data-sku="${sku}"] image`).forEach(old => {
+        const image = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+        for (const name of ['x', 'y', 'width', 'height']) image.setAttribute(name, old.getAttribute(name));
+        image.setAttribute('href', src);
+        old.replaceWith(image);
+      }));
+    }
+    renderCart();
   }
 
   /* =========================================================
@@ -460,12 +652,14 @@
   let lastDrop = 0;
 
   const heroPoint = e => {
-    const box = hero.getBoundingClientRect();
+    const box = heroStage.getBoundingClientRect();
     return { x: e.clientX - box.left, y: e.clientY - box.top, w: box.width, h: box.height };
   };
   const heroDrop = e => {
     const p = heroPoint(e);
-    if (water3d && !motionOff()) water3d.drop(p.x / p.w, p.y / p.h);
+    if (motionOff()) return;
+    drops.set([p.x / p.w, 1 - p.y / p.h, clock], nextDrop * 3);
+    nextDrop = (nextDrop + 1) % 8;
   };
   hero.addEventListener('pointerdown', heroDrop);
   hero.addEventListener('pointermove', e => {
@@ -621,8 +815,8 @@
     previous = now;
 
     if (visible.has(hero)) {
-      if (water3d) water3d.render(dt);
-      updateWobble(dt, now);
+      clock += dt;
+      renderHero();
       orbitPos.x += (orbitPos.tx - orbitPos.x) * 0.12;
       orbitPos.y += (orbitPos.ty - orbitPos.y) * 0.12;
       orbit.style.transform = `translate3d(${orbitPos.x}px, ${orbitPos.y}px, 0)`;
@@ -647,8 +841,6 @@
     motionButton.setAttribute('aria-pressed', String(paused));
     cancelAnimationFrame(frameId);
     if (off) {
-      wobble = 0;
-      bottleArt.removeAttribute('filter');
       rings = [];
       pondCtx.clearRect(0, 0, pondSize.w, pondSize.h);
       followLetters.forEach(l => { l.span.style.transform = ''; l.x = l.y = 0; });
@@ -670,5 +862,4 @@
 
   renderCart();
   applyMotion();
-  stir();
 })();
