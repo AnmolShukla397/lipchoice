@@ -533,8 +533,8 @@
       if (a <= 0.) return vec4(0.);
       float s = clamp(x / w, -.999, .999), nz = sqrt(1. - s * s);
       float ridge = y < .984 ? .84 + .16 * smoothstep(-.3, .3, sin(asin(s) * 46.)) : 1.08;
-      vec3 c = vec3(1., .38, .3) * (.34 + .74 * nz) * mix(1., ridge, body);
-      c += vec3(.5) * exp(-pow((s + .55) * 9., 2.));
+      vec3 c = vec3(.06, .34, .48) * (.34 + .74 * nz) * mix(1., ridge, body);
+      c += vec3(.36, .75, .92) * exp(-pow((s + .55) * 9., 2.));
       return vec4(c, a);
     }
 
@@ -584,7 +584,7 @@
     const serif = 'Marcellus, "Palatino Linotype", Georgia, serif';
     const sans = 'Manrope, "Segoe UI", system-ui, sans-serif';
     g.fillStyle = '#f8fcfc'; g.fillRect(0, 0, 1024, 512);
-    g.fillStyle = '#ff6b57'; g.fillRect(0, 14, 1024, 12);
+    g.fillStyle = '#0b5575'; g.fillRect(0, 14, 1024, 12);
     g.textAlign = 'center';
     g.fillStyle = '#35c4d6';
     g.beginPath(); g.moveTo(512, 44); g.bezierCurveTo(530, 72, 546, 88, 546, 104);

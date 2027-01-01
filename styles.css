@@ -7,7 +7,7 @@
   --deep: #05263d;
   --lagoon: #07728f;
   --aqua: #35d0de;
-  --coral: #ff6b57;
+  --button-blue: #0b5575;
   --mist: #eef7f8;
   --line: #cde3e8;
   --white: #fff;
@@ -49,11 +49,11 @@ button { cursor: pointer; }
 .btn {
   position: relative; overflow: hidden; isolation: isolate;
   display: inline-flex; align-items: center; justify-content: center;
-  min-height: 48px; padding: .6rem 1.6rem; border: 1.5px solid var(--coral); border-radius: 999px;
-  background: var(--coral); color: #2a0703; font-weight: 700; text-decoration: none;
+  min-height: 48px; padding: .6rem 1.6rem; border: 1.5px solid var(--button-blue); border-radius: 999px;
+  background: var(--button-blue); color: var(--white); font-weight: 700; text-decoration: none;
   transition: background-color .2s, border-color .2s;
 }
-.btn:hover { background: #ff8a79; border-color: #ff8a79; }
+.btn:hover { background: #0e6b8f; border-color: #0e6b8f; }
 .btn-light { background: var(--white); border-color: var(--white); color: var(--deep); }
 .btn-light:hover { background: var(--mist); border-color: var(--mist); }
 .btn-small { min-height: 40px; padding: .35rem 1.1rem; font-size: .9rem; white-space: nowrap; }
@@ -85,7 +85,7 @@ button { cursor: pointer; }
 [aria-expanded="true"] .menu-lines { background: transparent; }
 [aria-expanded="true"] .menu-lines::before { transform: rotate(45deg); }
 [aria-expanded="true"] .menu-lines::after { transform: rotate(-45deg); }
-.scroll-level { position: absolute; left: 0; bottom: -1px; width: 100%; height: 3px; background: var(--coral); transform-origin: left; transform: scaleX(0); }
+.scroll-level { position: absolute; left: 0; bottom: -1px; width: 100%; height: 3px; background: var(--button-blue); transform-origin: left; transform: scaleX(0); }
 
 /* ---------- Hero tide ---------- */
 .tide { position: relative; height: 420vh; }
@@ -150,7 +150,7 @@ button { cursor: pointer; }
 .portal { padding-block: clamp(3rem, 7vw, 6rem); text-align: center; overflow: hidden; background: var(--abyss); color: var(--white); }
 .portal-stage { position: relative; display: grid; place-items: center; height: clamp(280px, 48vw, 460px); cursor: pointer; }
 .portal-ring { position: absolute; width: min(82vw, 420px); aspect-ratio: 1; }
-.portal-ring i { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgb(53 208 222 / .22); border-top-color: var(--coral); border-top-width: 3px; transition: transform 1.1s var(--ease); }
+.portal-ring i { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgb(53 208 222 / .22); border-top-color: var(--button-blue); border-top-width: 3px; transition: transform 1.1s var(--ease); }
 .portal-ring i:nth-child(2) { inset: 11%; }
 .portal-ring i:nth-child(3) { inset: 23%; }
 .portal-ring.is-open i:nth-child(odd) { transform: rotate(300deg) scale(1.06); }
